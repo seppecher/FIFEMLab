@@ -1,85 +1,149 @@
-
-# **Scalar Ellipitic PDEs solver**
-
-<a name="beginToc"></a>
+# Scalar Elliptic PDE Solver
 
 ## Table of Contents
-&emsp;[1. The mesh.solve method](#1-the-mesh-solve-method)
- 
-&emsp;[1. Basic example: the Poisson equation](#1-basic-example-the-poisson-equation)
- 
-<a name="endToc"></a>
 
-# 1. The mesh.solve method
+1. [The `mesh.solve` method](#1-the-meshsolve-method)
+2. [Basic example: the Poisson equation](#2-basic-example-the-poisson-equation)
 
- The mesh.sove methods allows to quickly solve any scalar elliptic PDE of the form
+## 1. The `mesh.solve` method
 
- $$ -\mathrm{div}\left(a\nabla \;u\right)+\mathit{\mathbf{b}}\cdot \nabla \;u+c\;u\;=f\;\;\mathrm{in}\;\Omega , $$ 
+The `mesh.solve` method provides a convenient way to solve scalar elliptic PDEs of the form
 
-with various boundary conditions. 
+$$
+-\operatorname{div}\left(a\nabla u\right)
++\mathbf{b}\cdot\nabla u
++cu
+=f
+\qquad \text{in } \Omega,
+$$
 
+with various boundary conditions.
 
-The code reads simply **mesh.solve(a,b,c,f,bc\_list)**
+The syntax is
 
+```matlab
+u = mesh.solve(a, b, c, f, bc_list);
+```
 
-The inputs a, b, c, and f are interpreted as P0 tensor fields in the domain.
+The inputs `a`, `b`, `c`, and `f` are interpreted as P0 tensor fields over the domain.
 
+### Boundary conditions
 
-The format for the boundary conditions is 
+Boundary conditions are specified using cell arrays.
 
+#### Dirichlet boundary condition
 
- **bc = {I,'dir',g}** for Dicihlet 
+```matlab
+bc = {I, 'dir', g};
+```
 
+This condition prescribes
 
- **bc = {I,'neu',g}** for Neumann
+$$
+u=g.
+$$
 
+#### Neumann boundary condition
 
- **bc = {I,'rob',g,h}** for Robin
+```matlab
+bc = {I, 'neu', g};
+```
 
+#### Robin boundary condition
 
-Where  **I** is the indices of the domain edges xhere the condition applies. The boundary functions can be any expression in x,y, handle functions of two varaibles or P0, P1, P0bound functions. 
+```matlab
+bc = {I, 'rob', g, h};
+```
 
+Here, `I` contains the indices of the boundary edges on which the condition is applied.
 
-# 1. Basic example: the Poisson equation
+Boundary data such as `g` and `h` can be provided as:
 
-We consider the Poisson problem in the unit square $\Omega :={\left(0,1\right)}^{\;2} :$ 
+- expressions involving `x` and `y`;
+- function handles with two input variables;
+- P0 functions;
+- P1 functions;
+- P0 boundary functions.
 
- $$ \left\lbrace \begin{array}{ll} -\Delta u=f\;\;\; & \mathrm{in}\;\Omega ,\newline \;\;\;\;\;\;\;u=0 & \mathrm{on}\;\partial \Omega \ldotp  \end{array}\right. $$ 
+## 2. Basic example: the Poisson equation
+
+Consider the Poisson problem on the unit square
+
+$$
+\Omega=(0,1)^2:
+$$
+
+$$
+\begin{cases}
+-\Delta u=f & \text{in } \Omega,\\
+u=0 & \text{on } \partial\Omega.
+\end{cases}
+$$
+
+First, create the domain and its mesh:
 
 ```matlab
 domain = Domain('square');
-mesh = Mesh(domain,0.05);
+mesh = Mesh(domain, 0.05);
 ```
 
-```matlabTextOutput
+The following information is displayed during mesh construction:
+
+```text
 building mesh
 building mesh properties
 done
 ```
 
-We fix $a=1,\mathit{\mathbf{b}}=0,c=0,\mathrm{and}\;f=1$ . We then set the Dirichlet boundary condition.
+We choose
+
+$$
+a=1,\qquad
+\mathbf{b}=0,\qquad
+c=0,\qquad
+f=1.
+$$
+
+We then impose a homogeneous Dirichlet boundary condition on all four sides of the square:
 
 ```matlab
-bc = {1:4,'dir',0};
-u = mesh.solve(1,0,0,1,bc); 
+bc = {1:4, 'dir', 0};
+u = mesh.solve(1, 0, 0, 1, bc);
 ```
 
-The output solution is a P1 function (see doc\_functions.mlx). You can now plot it:
+The resulting solution `u` is a P1 function. See `doc_functions.mlx` for more information about finite-element functions.
+
+The solution can be displayed as a surface:
 
 ```matlab
 mesh.surf(u);
 ```
 
-![figure_0.png](doc_scalar_elliptic_PDEs_media/figure_0.png)
+![Solution of the Poisson equation](doc_scalar_elliptic_PDEs_media/figure_0.png)
 
-We consider the Poisson problem with non\-homogeneous Dirichlet condition:
+### Nonhomogeneous Dirichlet condition
 
- $$ \left\lbrace \begin{array}{ll} -\Delta u=0\;\; & \mathrm{in}\;\Omega ,\newline \;\;\;\;\;\;\;u=g & \mathrm{on}\;\partial \Omega \ldotp  \end{array}\right. $$ 
+Now consider the Poisson problem with a nonhomogeneous Dirichlet boundary condition:
+
+$$
+\begin{cases}
+-\Delta u=0 & \text{in } \Omega,\\
+u=g & \text{on } \partial\Omega.
+\end{cases}
+$$
+
+We set
+
+$$
+g(x,y)=\sin(2\pi x).
+$$
+
+The problem is solved with:
 
 ```matlab
-bc = {1:4,'dir','sin(2*pi*x)'};
-u = mesh.solve(1,0,0,0,bc);
-mesh.image(u); 
+bc = {1:4, 'dir', 'sin(2*pi*x)'};
+u = mesh.solve(1, 0, 0, 0, bc);
+mesh.image(u);
 ```
 
-![figure_1.png](doc_scalar_elliptic_PDEs_media/figure_1.png)
+![Solution with a nonhomogeneous Dirichlet condition](doc_scalar_elliptic_PDEs_media/figure_1.png)
