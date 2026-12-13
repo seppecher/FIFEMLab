@@ -9,13 +9,14 @@
 
 The `mesh.solve` method provides a convenient way to solve scalar elliptic PDEs of the form
 
-$$-\operatorname{div}\left(a\nabla u\right)+\mathbf{b}\cdot\nabla u+cu=f\qquad \text{in } \Omega,$$
-
-$$-\operatorname{div}$$
-
+$$
+-\mathrm{div}(a\nabla u)
++\mathbf{b}\cdot\nabla u
++cu=f
+\qquad \text{in } \Omega
+$$
 
 with various boundary conditions.
-
 The syntax is
 
 ```matlab
