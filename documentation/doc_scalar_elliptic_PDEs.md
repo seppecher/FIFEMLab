@@ -11,6 +11,9 @@ The `mesh.solve` method provides a convenient way to solve scalar elliptic PDEs 
 
 $$-\operatorname{div}\left(a\nabla u\right)+\mathbf{b}\cdot\nabla u+cu=f\qquad \text{in } \Omega,$$
 
+$$-\operatorname{div}$$
+
+
 with various boundary conditions.
 
 The syntax is
