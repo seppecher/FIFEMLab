@@ -10,11 +10,7 @@
 The `mesh.solve` method provides a convenient way to solve scalar elliptic PDEs of the form
 
 $$
--\operatorname{div}\left(a\nabla u\right)
-+\mathbf{b}\cdot\nabla u
-+cu
-=f
-\qquad \text{in } \Omega,
+-\operatorname{div}\left(a\nabla u\right)+\mathbf{b}\cdot\nabla u+cu=f\qquad \text{in } \Omega,
 $$
 
 with various boundary conditions.
@@ -25,7 +21,7 @@ The syntax is
 u = mesh.solve(a, b, c, f, bc_list);
 ```
 
-The inputs `a`, `b`, `c`, and `f` are interpreted as P0 tensor fields over the domain.
+The inputs `a`, `b`, `c`, and `f` are interpreted as P0 fields over the domain.
 
 ### Boundary conditions
 
